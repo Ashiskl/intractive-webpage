@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaCraft — Interactive Web Studio</title>
+    <style>
+        /* ================================
+       CSS VARIABLES & THEME TOKENS
+    ================================ */
+        :root {
+            --accent: #6366f1;
+            --accent-2: #06b6d4;
+            --accent-glow: rgba(99, 102, 241, 0.35);
+
+            --bg: #0b0f19;
+            --bg-elevated: #111827;
+            --bg-card: rgba(17, 24, 39, 0.72);
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            --radius: 16px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --bg-elevated: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border: rgba(15, 23, 42, 0.1);
+            --text: #0f172a;
+            --text-muted: #475569;
+            --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        /* ================================
+       RESET & BASE
+    ================================ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1140px, 92%);
+            margin-inline: auto;
+        }
+
+        section {
+            padding: 5.5rem 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 660px;
+            margin: 0 auto 3.2rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            margin-bottom: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+            line-height: 1.15;
+            margin-bottom: 0.85rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* ================================
+       SCROLL PROGRESS BAR
+    ================================ */
+        #scrollProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            z-index: 1200;
+            transition: width 0.08s linear;
+        }
+
+        /* ================================
+       NAVBAR
+    ================================ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: color-mix(in srgb, var(--bg) 80%, transparent);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 800;
+            box-shadow: 0 6px 20px var(--accent-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: color var(--transition);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .accent-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 999px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+        }
+
+        .accent-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform var(--transition), border-color var(--transition);
+        }
+
+        .accent-dot:hover {
+            transform: scale(1.18);
+        }
+
+        .accent-dot.active {
+            border-color: var(--text);
+            transform: scale(1.15);
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: transform var(--transition), border-color var(--transition);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* ================================
+       BUTTONS
+    ================================ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.78rem 1.45rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 10px 25px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* ================================
+       HERO SECTION
+    ================================ */
+        .hero {
+            min-height: calc(100vh - 70px);
+            display: grid;
+            align-items: center;
+            padding: 4rem 0 5rem;
+            overflow: hidden;
+        }
+
+        #heroCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.65;
+        }
+
+        .hero-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.25rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 0.92em;
+            background: var(--accent-2);
+            margin-left: 4px;
+            vertical-align: -0.08em;
+            animation: blink 0.9s steps(1) infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .hero-sub {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 540px;
+            margin-bottom: 2rem;
+        }
+
+        .hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            max-width: 480px;
+        }
+
+        .stat-box {
+            padding: 1rem;
+            border-radius: 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-num {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Interactive 3D Tilt Card in Hero */
+        .hero-preview-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(16px);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out;
+        }
+
+        .window-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .window-dots {
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        .window-dots span {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+        }
+
+        .window-dots span:nth-child(1) {
+            background: #ef4444;
+        }
+
+        .window-dots span:nth-child(2) {
+            background: #f59e0b;
+        }
+
+        .window-dots span:nth-child(3) {
+            background: #10b981;
+        }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .live-pill::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+        }
+
+        .metric-bars {
+            display: grid;
+            gap: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .metric-item label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.35rem;
+            color: var(--text-muted);
+        }
+
+        .bar-track {
+            height: 9px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transition: width 0.5s ease;
+        }
+
+        .hero-mini-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ================================
+       PORTFOLIO / SHOWCASE FILTER GRID
+    ================================ */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .pill {
+            padding: 0.52rem 1.05rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .pill:hover,
+        .pill.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .search-input {
+            min-width: 240px;
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 1.4rem;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+            box-shadow: var(--shadow);
+        }
+
+        .card-thumb {
+            height: 155px;
+            display: grid;
+            place-items: center;
+            font-size: 2.5rem;
+            color: #fff;
+            position: relative;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        .card-body {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            flex: 1;
+        }
+
+        .card-body h3 {
+            font-size: 1.1rem;
+        }
+
+        .card-body p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            flex: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.75rem;
+            margin-top: 0.35rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+        }
+
+        /* ================================
+       INTERACTIVE TOOLKIT (TABS)
+    ================================ */
+        .toolkit-shell {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 1.6rem;
+            box-shadow: var(--shadow);
+        }
+
+        .tabs-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 0.65rem 1.2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeSlide 0.3s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Task Manager Widget */
+        .task-form {
+            display: flex;
+            gap: 0.7rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .task-form input {
+            flex: 1;
+            padding: 0.78rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            outline: none;
+        }
+
+        .task-form input:focus {
+            border-color: var(--accent);
+        }
+
+        .task-list {
+            list-style: none;
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .task-item.done .task-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-del {
+            border: none;
+            background: rgba(239, 68, 68, 0.14);
+            color: #ef4444;
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* Gradient Studio Widget */
+        .gradient-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .gradient-preview {
+            height: 220px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 700;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .gradient-controls {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .color-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .control-group {
+            display: grid;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .control-group input[type="color"] {
+            width: 100%;
+            height: 44px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .code-box {
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.83rem;
+            word-break: break-all;
+        }
+
+        /* Quick Calculator Widget */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .calc-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .calc-result {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            text-align: right;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .field {
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            outline: none;
+        }
+
+        .field:focus {
+            border-color: var(--accent);
+        }
+
+        /* ================================
+       FAQ ACCORDION
+    ================================ */
+        .faq-list {
+            max-width: 780px;
+            margin: 0 auto;
+            display: grid;
+            gap: 0.85rem;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .faq-q {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 1.15rem 1.3rem;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .faq-icon {
+            transition: transform var(--transition);
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        .faq-a {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.32s ease;
+        }
+
+        .faq-a p {
+            padding: 0 1.3rem 1.2rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* ================================
+       CONTACT FORM
+    ================================ */
+        .contact-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-field {
+            display: grid;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-field label {
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .form-field input,
+        .form-field textarea {
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.8rem;
+            min-height: 1.1em;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ================================
+       MODAL & TOAST & BACK TO TOP
+    ================================ */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(6px);
+            display: none;
+            place-items: center;
+            padding: 1rem;
+            z-index: 1500;
+        }
+
+        .modal-backdrop.open {
+            display: grid;
+        }
+
+        .modal-box {
+            width: min(540px, 100%);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            animation: fadeSlide 0.22s ease;
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin: 1rem 0 1.4rem;
+        }
+
+        .modal-tags span {
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            background: rgba(99, 102, 241, 0.14);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: var(--bg-elevated);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 0.8rem 1.25rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            font-weight: 600;
+            font-size: 0.9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.28s ease, opacity 0.28s ease;
+            z-index: 1600;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #backToTop {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(16px);
+            transition: all var(--transition);
+            z-index: 1100;
+        }
+
+        #backToTop.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ================================
+       RESPONSIVE
+    ================================ */
+        @media (max-width: 880px) {
+
+            .hero-grid,
+            .gradient-grid,
+            .calc-grid,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: var(--bg-elevated);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1rem;
+                display: none;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: grid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- HEADER -->
+    <header>
+        <nav class="container nav" aria-label="Main Navigation">
+            <a href="#home" class="brand">
+                <span class="brand-mark">N</span>
+                <span>NovaCraft</span>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#showcase">Showcase</a></li>
+                <li><a href="#toolkit">Interactive Lab</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <div class="accent-dots" aria-label="Accent color selector">
+                    <button class="accent-dot active" data-accent="#6366f1" data-accent2="#06b6d4"
+                        style="background:#6366f1" title="Indigo"></button>
+                    <button class="accent-dot" data-accent="#ec4899" data-accent2="#f59e0b" style="background:#ec4899"
+                        title="Rose"></button>
+                    <button class="accent-dot" data-accent="#10b981" data-accent2="#3b82f6" style="background:#10b981"
+                        title="Emerald"></button>
+                    <button class="accent-dot" data-accent="#f97316" data-accent2="#eab308" style="background:#f97316"
+                        title="Amber"></button>
+                </div>
+
+                <button class="icon-btn" id="themeToggle" aria-label="Toggle dark and light theme" title="Toggle theme">
+                    🌙
+                </button>
+
+                <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                    ☰
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero" id="home">
+            <canvas id="heroCanvas" aria-hidden="true"></canvas>
+            <div class="container hero-grid">
+                <div>
+                    <span class="eyebrow">Single-File HTML • CSS • JS</span>
+                    <h1>
+                        Build interfaces that feel
+                        <span class="gradient-text" id="typedWord">alive</span><span class="typing-cursor"
+                            aria-hidden="true"></span>
+                    </h1>
+                    <p class="hero-sub">
+                        A responsive, zero-dependency static website packed with live interactive tools, smooth
+                        animations, dynamic theming, and persistent browser storage.
+                    </p>
+                    <div class="hero-cta">
+                        <a href="#toolkit" class="btn btn-primary">Try Interactive Lab →</a>
+                        <a href="#showcase" class="btn btn-secondary">Explore Showcase</a>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-num" data-counter="99">0</div>
+                            <div class="stat-label">Performance Score</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" data-counter="120">0</div>
+                            <div class="stat-label">UI Components</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" data-counter="60">0</div>
+                            <div class="stat-label">FPS Animations</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-preview-card" id="tiltCard">
+                    <div class="window-bar">
+                        <div class="window-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="live-pill">Live Telemetry</span>
+                    </div>
+
+                    <div class="metric-bars">
+                        <div class="metric-item">
+                            <label><span>Render Speed</span><strong id="mSpeedVal">92%</strong></label>
+                            <div class="bar-track">
+                                <div class="bar-fill" id="mSpeedBar" style="width:92%"></div>
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <label><span>Interactivity</span><strong id="mInterVal">88%</strong></label>
+                            <div class="bar-track">
+                                <div class="bar-fill" id="mInterBar" style="width:88%"></div>
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <label><span>Accessibility</span><strong id="mA11yVal">96%</strong></label>
+                            <div class="bar-track">
+                                <div class="bar-fill" id="mA11yBar" style="width:96%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-mini-controls">
+                        <span style="font-size:0.85rem;color:var(--text-muted)">Hover card for 3D tilt</span>
+                        <button class="btn btn-secondary" id="randomizeMetrics"
+                            style="padding:0.48rem 0.9rem;font-size:0.84rem">
+                            Simulate Load ↻
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHOWCASE -->
+        <section id="showcase" class="reveal">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Filterable Gallery</span>
+                    <h2>Interactive Project Showcase</h2>
+                    <p>Filter by category, search in real time, and click any card to inspect full details in a modal.
+                    </p>
+                </div>
+
+                <div class="controls-bar">
+                    <div class="filter-pills" id="filterPills">
+                        <button class="pill active" data-filter="all">All</button>
+                        <button class="pill" data-filter="web">Web Apps</button>
+                        <button class="pill" data-filter="ui">UI Systems</button>
+                        <button class="pill" data-filter="tools">Tools</button>
+                    </div>
+                    <input type="search" id="projectSearch" class="search-input" placeholder="Search projects..."
+                        aria-label="Search projects" />
+                </div>
+
+                <div class="cards-grid" id="projectsGrid"></div>
+            </div>
+        </section>
+
+        <!-- INTERACTIVE TOOLKIT -->
+        <section id="toolkit" class="reveal">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Hands-On Demos</span>
+                    <h2>Interactive Lab</h2>
+                    <p>Switch between three working mini-apps built with pure JavaScript — no external frameworks
+                        required.</p>
+                </div>
+
+                <div class="toolkit-shell">
+                    <div class="tabs-nav" role="tablist">
+                        <button class="tab-btn active" data-tab="tasks" role="tab">✓ Task Board</button>
+                        <button class="tab-btn" data-tab="gradient" role="tab">🎨 Gradient Studio</button>
+                        <button class="tab-btn" data-tab="calculator" role="tab">🧮 Calculator & Converter</button>
+                    </div>
+
+                    <!-- Tab 1: Task Board -->
+                    <div class="tab-panel active" id="tab-tasks">
+                        <form class="task-form" id="taskForm">
+                            <input type="text" id="taskInput" placeholder="Add a new task or idea..." required />
+                            <button type="submit" class="btn btn-primary">Add Task</button>
+                        </form>
+                        <ul class="task-list" id="taskList"></ul>
+                        <div class="task-meta">
+                            <span id="taskStats">0 tasks</span>
+                            <button class="btn btn-secondary" id="clearDoneBtn"
+                                style="padding:0.4rem 0.85rem;font-size:0.84rem">
+                                Clear Completed
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Gradient Studio -->
+                    <div class="tab-panel" id="tab-gradient">
+                        <div class="gradient-grid">
+                            <div class="gradient-preview" id="gradientPreview">
+                                Live Gradient Preview
+                            </div>
+                            <div class="gradient-controls">
+                                <div class="color-row">
+                                    <div class="control-group">
+                                        <label for="colorA">Start Color</label>
+                                        <input type="color" id="colorA" value="#6366f1" />
+                                    </div>
+                                    <div class="control-group">
+                                        <label for="colorB">End Color</label>
+                                        <input type="color" id="colorB" value="#06b6d4" />
+                                    </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="angleRange">Angle: <strong id="angleLabel">135°</strong></label>
+                                    <input type="range" id="angleRange" min="0" max="360" value="135" />
+                                </div>
+                                <div class="code-box" id="gradientCssText"></div>
+                                <button class="btn btn-primary" id="copyCssBtn">Copy CSS Code</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Calculator & Converter -->
+                    <div class="tab-panel" id="tab-calculator">
+                        <div class="calc-grid">
+                            <div class="calc-box">
+                                <h3>Quick Calculator</h3>
+                                <div class="input-row">
+                                    <input type="number" id="numA" class="field" value="25" aria-label="First number" />
+                                    <select id="calcOp" class="field" aria-label="Operator">
+                                        <option value="+">+</option>
+                                        <option value="-">−</option>
+                                        <option value="*">×</option>
+                                        <option value="/">÷</option>
+                                    </select>
+                                    <input type="number" id="numB" class="field" value="15"
+                                        aria-label="Second number" />
+                                </div>
+                                <div class="calc-result" id="calcOutput">40</div>
+                            </div>
+
+                            <div class="calc-box">
+                                <h3>Temperature Converter</h3>
+                                <div class="control-group">
+                                    <label for="celsiusInput">Celsius (°C)</label>
+                                    <input type="number" id="celsiusInput" class="field" value="25" />
+                                </div>
+                                <div class="control-group">
+                                    <label for="fahrenheitInput">Fahrenheit (°F)</label>
+                                    <input type="number" id="fahrenheitInput" class="field" value="77" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section id="faq" class="reveal">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Common Questions</span>
+                    <h2>Frequently Asked Questions</h2>
+                    <p>Click any question below to expand smooth accordion answers.</p>
+                </div>
+
+                <div class="faq-list" id="faqList">
+                    <div class="faq-item open">
+                        <button class="faq-q">
+                            Does this website work completely offline?
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-a">
+                            <p>Yes! All HTML, CSS, and JavaScript live inside this single file with zero external CDNs
+                                or libraries required. Just double-click the file to open it in any browser.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q">
+                            Are my theme and tasks saved after refreshing?
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-a">
+                            <p>Yes. Your light/dark theme preference, accent color, and Task Board items are stored
+                                locally in your browser using <code>localStorage</code>.</p>
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-q">
+                            Can I customize the colors, text, and sections?
+                            <span class="faq-icon">+</span>
+                        </button>
+                        <div class="faq-a">
+                            <p>Easily. CSS custom properties at the top of the <code>&lt;style&gt;</code> block control
+                                the full color palette, and project data is driven by a clean JavaScript array.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="reveal">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Get In Touch</span>
+                    <h2>Interactive Contact Form</h2>
+                    <p>Includes live client-side validation, character counter, and instant feedback.</p>
+                </div>
+
+                <form class="contact-card" id="contactForm" novalidate>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="nameInput">Name</label>
+                            <input type="text" id="nameInput" placeholder="Jane Doe" required />
+                            <span class="error-msg" id="nameError"></span>
+                        </div>
+                        <div class="form-field">
+                            <label for="emailInput">Email</label>
+                            <input type="email" id="emailInput" placeholder="jane@example.com" required />
+                            <span class="error-msg" id="emailError"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="messageInput">Message</label>
+                        <textarea id="messageInput" rows="4" maxlength="300" placeholder="Tell us about your project..."
+                            required></textarea>
+                        <div style="display:flex;justify-content:space-between">
+                            <span class="error-msg" id="messageError"></span>
+                            <span class="char-count" id="charCount">0 / 300</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%">Send Message</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© <span id="year"></span> NovaCraft Studio — Built with combined HTML, CSS &amp; Vanilla JavaScript.</p>
+        </div>
+    </footer>
+
+    <!-- PROJECT DETAIL MODAL -->
+    <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="modalTitle">Project Title</h3>
+                <button class="icon-btn" id="closeModal" aria-label="Close modal">✕</button>
+            </div>
+            <p id="modalDesc" style="color:var(--text-muted)"></p>
+            <div class="modal-tags" id="modalTags"></div>
+            <button class="btn btn-primary" id="modalActionBtn" style="width:100%">Launch Demo Preview</button>
+        </div>
+    </div>
+
+    <!-- TOAST & BACK TO TOP -->
+    <div id="toast" role="status" aria-live="polite"></div>
+    <button id="backToTop" aria-label="Back to top" title="Back to top">↑</button>
+
+    <script>
+        (() => {
+            "use strict";
+
+            /* ==============================
+               HELPERS: TOAST
+            ============================== */
+            const toastEl = document.getElementById("toast");
+            let toastTimer;
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+            }
+
+            document.getElementById("year").textContent = new Date().getFullYear();
+
+            /* ==============================
+               THEME & ACCENT PERSISTENCE
+            ============================== */
+            const root = document.documentElement;
+            const themeToggle = document.getElementById("themeToggle");
+            const savedTheme = localStorage.getItem("novacraft-theme") || "dark";
+
+            function applyTheme(theme) {
+                root.setAttribute("data-theme", theme);
+                themeToggle.textContent = theme === "dark" ? "🌙" : "☀️";
+                localStorage.setItem("novacraft-theme", theme);
+            }
+            applyTheme(savedTheme);
+
+            themeToggle.addEventListener("click", () => {
+                const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                applyTheme(next);
+                showToast(`Switched to ${next} theme`);
+            });
+
+            const accentDots = document.querySelectorAll(".accent-dot");
+            function applyAccent(c1, c2) {
+                root.style.setProperty("--accent", c1);
+                root.style.setProperty("--accent-2", c2);
+                root.style.setProperty("--accent-glow", `${c1}59`);
+                localStorage.setItem("novacraft-accent", JSON.stringify([c1, c2]));
+            }
+
+            const savedAccent = JSON.parse(localStorage.getItem("novacraft-accent") || "null");
+            if (savedAccent) {
+                applyAccent(savedAccent[0], savedAccent[1]);
+                accentDots.forEach(d => d.classList.toggle("active", d.dataset.accent === savedAccent[0]));
+            }
+
+            accentDots.forEach(dot => {
+                dot.addEventListener("click", () => {
+                    accentDots.forEach(d => d.classList.remove("active"));
+                    dot.classList.add("active");
+                    applyAccent(dot.dataset.accent, dot.dataset.accent2);
+                    showToast(`Accent color updated`);
+                });
+            });
+
+            /* ==============================
+               MOBILE MENU & SCROLL PROGRESS
+            ============================== */
+            const menuToggle = document.getElementById("menuToggle");
+            const navLinks = document.getElementById("navLinks");
+            menuToggle.addEventListener("click", () => navLinks.classList.toggle("open"));
+            navLinks.querySelectorAll("a").forEach(a =>
+                a.addEventListener("click", () => navLinks.classList.remove("open"))
+            );
+
+            const scrollProgress = document.getElementById("scrollProgress");
+            const backToTop = document.getElementById("backToTop");
+            const sections = document.querySelectorAll("main section[id]");
+
+            window.addEventListener("scroll", () => {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                scrollProgress.style.width = `${docHeight > 0 ? (scrollTop / docHeight) * 100 : 0}%`;
+                backToTop.classList.toggle("visible", scrollTop > 400);
+
+                let currentId = "home";
+                sections.forEach(sec => {
+                    if (scrollTop >= sec.offsetTop - 130) currentId = sec.id;
+                });
+                navLinks.querySelectorAll("a").forEach(a => {
+                    a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`);
+                });
+            });
+
+            backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+            /* ==============================
+               TYPING ANIMATION
+            ============================== */
+            const words = ["alive", "fast", "interactive", "effortless"];
+            const typedEl = document.getElementById("typedWord");
+            let wIdx = 0, cIdx = words[0].length, deleting = true;
+
+            function typeLoop() {
+                const word = words[wIdx];
+                if (!deleting) {
+                    cIdx++;
+                    typedEl.textContent = word.slice(0, cIdx);
+                    if (cIdx === word.length) {
+                        deleting = true;
+                        return setTimeout(typeLoop, 1500);
+                    }
+                } else {
+                    cIdx--;
+                    typedEl.textContent = word.slice(0, cIdx);
+                    if (cIdx === 0) {
+                        deleting = false;
+                        wIdx = (wIdx + 1) % words.length;
+                    }
+                }
+                setTimeout(typeLoop, deleting ? 60 : 105);
+            }
+            setTimeout(typeLoop, 1400);
+
+            /* ==============================
+               HERO PARTICLE CANVAS
+            ============================== */
+            const canvas = document.getElementById("heroCanvas");
+            const ctx = canvas.getContext("2d");
+            let particles = [];
+            const mouse = { x: null, y: null };
+
+            function resizeCanvas() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+                const count = Math.min(55, Math.floor(canvas.width / 22));
+                particles = Array.from({ length: count }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.65,
+                    vy: (Math.random() - 0.5) * 0.65,
+                    r: Math.random() * 2 + 1.2
+                }));
+            }
+
+            window.addEventListener("resize", resizeCanvas);
+            window.addEventListener("mousemove", e => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left;
+                mouse.y = e.clientY - rect.top;
+            });
+            resizeCanvas();
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const accent = getComputedStyle(root).getPropertyValue("--accent").trim() || "#6366f1";
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = accent;
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = accent;
+                            ctx.globalAlpha = (1 - dist / 120) * 0.28;
+                            ctx.stroke();
+                            ctx.globalAlpha = 1;
+                        }
+                    }
+
+                    if (mouse.x !== null) {
+                        const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+                        if (md < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(mouse.x, mouse.y);
+                            ctx.strokeStyle = accent;
+                            ctx.globalAlpha = (1 - md / 130) * 0.4;
+                            ctx.stroke();
+                            ctx.globalAlpha = 1;
+                        }
+                    }
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+
+            /* ==============================
+               HERO 3D TILT CARD & METRICS
+            ============================== */
+            const tiltCard = document.getElementById("tiltCard");
+            tiltCard.addEventListener("mousemove", e => {
+                const rect = tiltCard.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                tiltCard.style.transform = `perspective(900px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+            });
+            tiltCard.addEventListener("mouseleave", () => {
+                tiltCard.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+            });
+
+            document.getElementById("randomizeMetrics").addEventListener("click", () => {
+                const vals = [
+                    Math.floor(Math.random() * 25) + 75,
+                    Math.floor(Math.random() * 25) + 75,
+                    Math.floor(Math.random() * 15) + 85
+                ];
+                ["mSpeed", "mInter", "mA11y"].forEach((id, i) => {
+                    document.getElementById(`${id}Val`).textContent = `${vals[i]}%`;
+                    document.getElementById(`${id}Bar`).style.width = `${vals[i]}%`;
+                });
+            });
+
+            /* ==============================
+               ANIMATED COUNTERS & SCROLL REVEAL
+            ============================== */
+            const counters = document.querySelectorAll("[data-counter]");
+            counters.forEach(el => {
+                const target = Number(el.dataset.counter);
+                let val = 0;
+                const step = Math.max(1, Math.ceil(target / 45));
+                const timer = setInterval(() => {
+                    val += step;
+                    if (val >= target) {
+                        el.textContent = target + (target === 99 ? "%" : "+");
+                        clearInterval(timer);
+                    } else {
+                        el.textContent = val;
+                    }
+                }, 24);
+            });
+
+            const observer = new IntersectionObserver(
+                entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("in-view");
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.12 }
+            );
+            document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+            /* ==============================
+               PORTFOLIO SHOWCASE & MODAL
+            ============================== */
+            const projects = [
+                {
+                    id: 1,
+                    title: "Pulse Analytics Dashboard",
+                    category: "web",
+                    icon: "📊",
+                    gradient: "linear-gradient(135deg, #6366f1, #06b6d4)",
+                    summary: "Real-time KPI visualization dashboard with custom filter controls and responsive layout.",
+                    details: "Built for high-density monitoring with smooth transitions, keyboard navigation, and instant client-side filtering.",
+                    tags: ["HTML5", "CSS Grid", "Canvas", "Responsive"]
+                },
+                {
+                    id: 2,
+                    title: "Prism Design System",
+                    category: "ui",
+                    icon: "✨",
+                    gradient: "linear-gradient(135deg, #ec4899, #f59e0b)",
+                    summary: "Tokenized component library supporting dark/light themes and dynamic brand accents.",
+                    details: "Uses semantic CSS custom properties so entire applications can re-theme in milliseconds without reloading stylesheets.",
+                    tags: ["Design Tokens", "Accessibility", "Dark Mode"]
+                },
+                {
+                    id: 3,
+                    title: "FlowBoard Workspace",
+                    category: "web",
+                    icon: "⚡",
+                    gradient: "linear-gradient(135deg, #10b981, #3b82f6)",
+                    summary: "Lightweight productivity board with offline persistence and instant search.",
+                    details: "Stores tasks safely in browser localStorage with optimistic UI updates and zero backend latency.",
+                    tags: ["LocalStorage", "Vanilla JS", "Offline-First"]
+                },
+                {
+                    id: 4,
+                    title: "Chroma Gradient Engine",
+                    category: "tools",
+                    icon: "🎨",
+                    gradient: "linear-gradient(135deg, #8b5cf6, #ec4899)",
+                    summary: "Interactive color mixer and angle controller with one-click CSS export.",
+                    details: "Generates production-ready CSS gradients interactively with live visual feedback and clipboard copy.",
+                    tags: ["Color Picker", "Clipboard API", "CSS3"]
+                },
+                {
+                    id: 5,
+                    title: "Motion Kit Micro-Interactions",
+                    category: "ui",
+                    icon: "🌀",
+                    gradient: "linear-gradient(135deg, #f97316, #ef4444)",
+                    summary: "Collection of 3D tilt cards, smooth accordions, and scroll-triggered reveals.",
+                    details: "Engineered with IntersectionObserver and GPU-accelerated transforms for silky 60fps performance.",
+                    tags: ["Animations", "IntersectionObserver", "3D Tilt"]
+                },
+                {
+                    id: 6,
+                    title: "SnapCalc Utility Suite",
+                    category: "tools",
+                    icon: "🧮",
+                    gradient: "linear-gradient(135deg, #0ea5e9, #14b8a6)",
+                    summary: "Instant arithmetic calculator and unit converter with live bidirectional updates.",
+                    details: "Computes values dynamically on every keystroke with clean formatting and edge-case handling.",
+                    tags: ["Math Engine", "Live Binding", "Utility"]
+                }
+            ];
+
+            const projectsGrid = document.getElementById("projectsGrid");
+            const filterPills = document.querySelectorAll("#filterPills .pill");
+            const searchInput = document.getElementById("projectSearch");
+            let activeFilter = "all";
+
+            function renderProjects() {
+                const query = searchInput.value.trim().toLowerCase();
+                const filtered = projects.filter(p => {
+                    const matchesCat = activeFilter === "all" || p.category === activeFilter;
+                    const matchesQuery =
+                        p.title.toLowerCase().includes(query) ||
+                        p.summary.toLowerCase().includes(query) ||
+                        p.tags.some(t => t.toLowerCase().includes(query));
+                    return matchesCat && matchesQuery;
+                });
+
+                if (!filtered.length) {
+                    projectsGrid.innerHTML = "";
+                    const empty = document.createElement("div");
+                    empty.className = "empty-state";
+                    empty.textContent = `No projects matched "${query}". Try another keyword.`;
+                    projectsGrid.appendChild(empty);
+                    return;
+                }
+
+                projectsGrid.innerHTML = filtered
+                    .map(
+                        p => `
+            <article class="project-card" data-id="${p.id}" tabindex="0">
+              <div class="card-thumb" style="background:${p.gradient}">
+                <span class="card-tag">${p.category.toUpperCase()}</span>
+                <span>${p.icon}</span>
+              </div>
+              <div class="card-body">
+                <h3>${p.title}</h3>
+                <p>${p.summary}</p>
+                <div class="card-footer">
+                  <span>View Details</span>
+                  <span>→</span>
+                </div>
+              </div>
+            </article>
+          `
+                    )
+                    .join("");
+            }
+
+            filterPills.forEach(pill => {
+                pill.addEventListener("click", () => {
+                    filterPills.forEach(p => p.classList.remove("active"));
+                    pill.classList.add("active");
+                    activeFilter = pill.dataset.filter;
+                    renderProjects();
+                });
+            });
+
+            searchInput.addEventListener("input", renderProjects);
+            renderProjects();
+
+            // Modal logic
+            const modal = document.getElementById("projectModal");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalDesc = document.getElementById("modalDesc");
+            const modalTags = document.getElementById("modalTags");
+
+            function openProjectModal(id) {
+                const proj = projects.find(p => p.id === Number(id));
+                if (!proj) return;
+                modalTitle.textContent = `${proj.icon} ${proj.title}`;
+                modalDesc.textContent = `${proj.summary} ${proj.details}`;
+                modalTags.innerHTML = proj.tags.map(t => `<span>${t}</span>`).join("");
+                modal.classList.add("open");
+            }
+
+            projectsGrid.addEventListener("click", e => {
+                const card = e.target.closest(".project-card");
+                if (card) openProjectModal(card.dataset.id);
+            });
+
+            projectsGrid.addEventListener("keydown", e => {
+                if (e.key === "Enter") {
+                    const card = e.target.closest(".project-card");
+                    if (card) openProjectModal(card.dataset.id);
+                }
+            });
+
+            function closeModal() {
+                modal.classList.remove("open");
+            }
+            document.getElementById("closeModal").addEventListener("click", closeModal);
+            modal.addEventListener("click", e => {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener("keydown", e => {
+                if (e.key === "Escape") closeModal();
+            });
+            document.getElementById("modalActionBtn").addEventListener("click", () => {
+                closeModal();
+                showToast("Demo preview launched!");
+            });
+
+            /* ==============================
+               INTERACTIVE LAB TABS
+            ============================== */
+            const tabBtns = document.querySelectorAll(".tab-btn");
+            const tabPanels = document.querySelectorAll(".tab-panel");
+            tabBtns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    tabBtns.forEach(b => b.classList.remove("active"));
+                    tabPanels.forEach(p => p.classList.remove("active"));
+                    btn.classList.add("active");
+                    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+                });
+            });
+
+            /* Tab 1: Task Board */
+            const taskForm = document.getElementById("taskForm");
+            const taskInput = document.getElementById("taskInput");
+            const taskList = document.getElementById("taskList");
+            const taskStats = document.getElementById("taskStats");
+
+            let tasks = JSON.parse(localStorage.getItem("novacraft-tasks") || "null") || [
+                { id: 1, text: "Try toggling Dark & Light mode in the header", done: true },
+                { id: 2, text: "Test the Gradient Studio and copy CSS", done: false },
+                { id: 3, text: "Add your own custom task here", done: false }
+            ];
+
+            function saveAndRenderTasks() {
+                localStorage.setItem("novacraft-tasks", JSON.stringify(tasks));
+                const completed = tasks.filter(t => t.done).length;
+                taskStats.textContent = `${tasks.length} total • ${completed} completed`;
+
+                if (!tasks.length) {
+                    taskList.innerHTML = `<li class="task-item" style="justify-content:center;color:var(--text-muted)">No tasks yet. Add one above!</li>`;
+                    return;
+                }
+
+                taskList.innerHTML = tasks
+                    .map(
+                        t => `
+            <li class="task-item ${t.done ? "done" : ""}" data-id="${t.id}">
+              <label class="task-left">
+                <input type="checkbox" ${t.done ? "checked" : ""} />
+                <span class="task-text"></span>
+              </label>
+              <button class="task-del" type="button">Delete</button>
+            </li>
+          `
+                    )
+                    .join("");
+
+                // Safely set textContent to prevent XSS
+                tasks.forEach(t => {
+                    const el = taskList.querySelector(`[data-id="${t.id}"] .task-text`);
+                    if (el) el.textContent = t.text;
+                });
+            }
+
+            taskForm.addEventListener("submit", e => {
+                e.preventDefault();
+                const text = taskInput.value.trim();
+                if (!text) return;
+                tasks.unshift({ id: Date.now(), text, done: false });
+                taskInput.value = "";
+                saveAndRenderTasks();
+                showToast("Task added");
+            });
+
+            taskList.addEventListener("click", e => {
+                const li = e.target.closest(".task-item");
+                if (!li) return;
+                const id = Number(li.dataset.id);
+                if (e.target.classList.contains("task-del")) {
+                    tasks = tasks.filter(t => t.id !== id);
+                    saveAndRenderTasks();
+                    showToast("Task deleted");
+                } else if (e.target.type === "checkbox") {
+                    const task = tasks.find(t => t.id === id);
+                    if (task) task.done = e.target.checked;
+                    saveAndRenderTasks();
+                }
+            });
+
+            document.getElementById("clearDoneBtn").addEventListener("click", () => {
+                tasks = tasks.filter(t => !t.done);
+                saveAndRenderTasks();
+                showToast("Completed tasks cleared");
+            });
+
+            saveAndRenderTasks();
+
+            /* Tab 2: Gradient Studio */
+            const colorA = document.getElementById("colorA");
+            const colorB = document.getElementById("colorB");
+            const angleRange = document.getElementById("angleRange");
+            const angleLabel = document.getElementById("angleLabel");
+            const gradientPreview = document.getElementById("gradientPreview");
+            const gradientCssText = document.getElementById("gradientCssText");
+
+            function updateGradient() {
+                const css = `linear-gradient(${angleRange.value}deg, ${colorA.value}, ${colorB.value})`;
+                angleLabel.textContent = `${angleRange.value}°`;
+                gradientPreview.style.background = css;
+                gradientCssText.textContent = `background: ${css};`;
+            }
+
+            [colorA, colorB, angleRange].forEach(el => el.addEventListener("input", updateGradient));
+            updateGradient();
+
+            document.getElementById("copyCssBtn").addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(gradientCssText.textContent);
+                    showToast("CSS copied to clipboard!");
+                } catch {
+                    showToast("Select and copy the CSS code above");
+                }
+            });
+
+            /* Tab 3: Calculator & Converter */
+            const numA = document.getElementById("numA");
+            const numB = document.getElementById("numB");
+            const calcOp = document.getElementById("calcOp");
+            const calcOutput = document.getElementById("calcOutput");
+
+            function computeCalc() {
+                const a = parseFloat(numA.value) || 0;
+                const b = parseFloat(numB.value) || 0;
+                let res = 0;
+                switch (calcOp.value) {
+                    case "+": res = a + b; break;
+                    case "-": res = a - b; break;
+                    case "*": res = a * b; break;
+                    case "/": res = b === 0 ? "Cannot divide by 0" : +(a / b).toFixed(4); break;
+                }
+                calcOutput.textContent = typeof res === "number" ? +res.toFixed(4) : res;
+            }
+            [numA, numB, calcOp].forEach(el => el.addEventListener("input", computeCalc));
+            computeCalc();
+
+            const celsiusInput = document.getElementById("celsiusInput");
+            const fahrenheitInput = document.getElementById("fahrenheitInput");
+
+            celsiusInput.addEventListener("input", () => {
+                const c = parseFloat(celsiusInput.value);
+                fahrenheitInput.value = Number.isNaN(c) ? "" : ((c * 9) / 5 + 32).toFixed(1);
+            });
+            fahrenheitInput.addEventListener("input", () => {
+                const f = parseFloat(fahrenheitInput.value);
+                celsiusInput.value = Number.isNaN(f) ? "" : (((f - 32) * 5) / 9).toFixed(1);
+            });
+
+            /* ==============================
+               FAQ ACCORDION
+            ============================== */
+            document.querySelectorAll(".faq-item.open .faq-a").forEach(a => {
+                a.style.maxHeight = `${a.scrollHeight}px`;
+            });
+
+            document.querySelectorAll(".faq-q").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const item = btn.parentElement;
+                    const answer = item.querySelector(".faq-a");
+                    const isOpen = item.classList.contains("open");
+
+                    document.querySelectorAll(".faq-item").forEach(i => {
+                        i.classList.remove("open");
+                        i.querySelector(".faq-a").style.maxHeight = null;
+                    });
+
+                    if (!isOpen) {
+                        item.classList.add("open");
+                        answer.style.maxHeight = `${answer.scrollHeight}px`;
+                    }
+                });
+            });
+
+            /* ==============================
+               CONTACT FORM VALIDATION
+            ============================== */
+            const contactForm = document.getElementById("contactForm");
+            const nameInput = document.getElementById("nameInput");
+            const emailInput = document.getElementById("emailInput");
+            const messageInput = document.getElementById("messageInput");
+            const charCount = document.getElementById("charCount");
+
+            messageInput.addEventListener("input", () => {
+                charCount.textContent = `${messageInput.value.length} / 300`;
+            });
+
+            contactForm.addEventListener("submit", e => {
+                e.preventDefault();
+                let valid = true;
+
+                const nameErr = document.getElementById("nameError");
+                const emailErr = document.getElementById("emailError");
+                const msgErr = document.getElementById("messageError");
+                nameErr.textContent = emailErr.textContent = msgErr.textContent = "";
+
+                if (nameInput.value.trim().length < 2) {
+                    nameErr.textContent = "Please enter at least 2 characters.";
+                    valid = false;
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+                    emailErr.textContent = "Please enter a valid email address.";
+                    valid = false;
+                }
+                if (messageInput.value.trim().length < 10) {
+                    msgErr.textContent = "Please enter a message of at least 10 characters.";
+                    valid = false;
+                }
+
+                if (valid) {
+                    contactForm.reset();
+                    charCount.textContent = "0 / 300";
+                    showToast("Message sent successfully! (Static demo)");
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>
